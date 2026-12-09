@@ -1,0 +1,82 @@
+<UserControl x:Class="Lab1.BooleanFunctions.BooleanView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:help="clr-namespace:Lab1.Help">
+ <UserControl.Resources>
+  <!-- Выходные поля читают свойства модели, не пытаясь записать результат обратно. -->
+  <Style x:Key="Output" TargetType="TextBox">
+   <Setter Property="IsReadOnly" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+   <Setter Property="FontFamily" Value="Consolas"/><Setter Property="Padding" Value="8"/>
+  </Style>
+  <Style x:Key="Hint" TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6"/>
+   <Setter Property="Foreground" Value="#475569"/>
+  </Style>
+ </UserControl.Resources>
+ <Grid Margin="10">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel><TextBlock Text="Логические функции и решения каршеринга · ЛР4" FontSize="20" FontWeight="Bold"/>
+   <TextBlock Text="{Binding Complexity}" Style="{StaticResource Hint}"/></StackPanel>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="350"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <TabControl SelectedIndex="{Binding InputTab}">
+      <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="По номеру" VerticalAlignment="Center"/><help:HelpButton Topic="Number"/></StackPanel></TabItem.Header><StackPanel Margin="8">
+       <TextBlock Text="Число переменных n (1…10)"/><TextBox Text="{Binding NumberN, UpdateSourceTrigger=PropertyChanged}"/>
+       <TextBlock Text="Номер функции (десятичный)" Margin="0,8,0,0"/><TextBox Text="{Binding Number, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"/>
+       <TextBlock Text="Бит t номера задаёт f(t). Наборы идут от 00…0 до 11…1. Первая переменная — старший бит." Style="{StaticResource Hint}"/>
+       <WrapPanel><Button Content="Таблица истинности" Command="{Binding NumberCommand}" Margin="0,0,4,4"/>
+        <Button Content="ДНФ" Command="{Binding DnfCommand}" Margin="0,0,4,4"/><Button Content="КНФ" Command="{Binding CnfCommand}" Margin="0,0,4,4"/></WrapPanel>
+       <Button Content="Пример: n = 3, номер 11" Command="{Binding NumberPresetCommand}"/>
+      </StackPanel></TabItem>
+      <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="По формуле" VerticalAlignment="Center"/><help:HelpButton Topic="Formula"/></StackPanel></TabItem.Header><StackPanel Margin="8">
+       <TextBlock Text="Булева формула"/><TextBox Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MinHeight="75" FontFamily="Consolas"/>
+       <TextBlock Text="Имена: латинские буквы, цифры и _. Регистр различается. Константы: 0, 1, true, false. Переменные упорядочены по имени." Style="{StaticResource Hint}"/>
+       <Button Content="Разобрать и вычислить" Command="{Binding FormulaCommand}" Margin="0,0,0,6"/>
+       <Button Content="Пример: (p ∨ q) → r" Command="{Binding FormulaPresetCommand}"/>
+      </StackPanel></TabItem>
+      <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="Сравнение" VerticalAlignment="Center"/><help:HelpButton Topic="Comparison"/></StackPanel></TabItem.Header><StackPanel Margin="8">
+       <CheckBox Content="Слева задан номер" IsChecked="{Binding LeftNumber}"/>
+       <TextBox Text="{Binding Left, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MinHeight="55" FontFamily="Consolas" Margin="0,4,0,8"/>
+       <CheckBox Content="Справа задан номер" IsChecked="{Binding RightNumber}"/>
+       <TextBox Text="{Binding Right, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MinHeight="55" FontFamily="Consolas" Margin="0,4,0,8"/>
+       <TextBlock Text="n для номера (1…10)"/><TextBox Text="{Binding CompareN, UpdateSourceTrigger=PropertyChanged}"/>
+       <TextBlock Text="У номера переменные p, q, r, s, t, u, v, w, x, y (первые n). Две формулы сравниваются по объединению их переменных." Style="{StaticResource Hint}"/>
+       <Button Content="Эквивалентны?" Command="{Binding CompareCommand}" Margin="0,0,0,6"/>
+       <Button Content="Пример: (p ∧ q) ∨ (p ∧ ¬q) и p" Command="{Binding EquivalentPresetCommand}" Margin="0,0,0,6"/>
+       <Button Content="Контрпример: p ∨ q и p ∧ q" Command="{Binding CounterexampleCommand}"/>
+      </StackPanel></TabItem>
+     </TabControl>
+     <TextBlock Text="{Binding Scenario}" Style="{StaticResource Hint}"/>
+     <Button Content="Проверить условие аренды из ЛР1" Command="{Binding ScenarioCommand}"/>
+     <TextBlock Text="{Binding Operators}" Style="{StaticResource Hint}"/>
+     <TextBlock Text="{Binding Priorities}" Style="{StaticResource Hint}"/>
+    </StackPanel>
+   </ScrollViewer>
+   <Grid Grid.Column="2">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+    <Border Grid.Row="1" Background="#EFF6FF" Padding="8" Margin="0,0,0,8"><TextBlock Text="{Binding Comparison}" TextWrapping="Wrap" FontWeight="SemiBold"/></Border>
+    <TabControl Grid.Row="2" SelectedIndex="{Binding ResultTab}">
+     <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="Таблица" VerticalAlignment="Center"/><help:HelpButton Topic="Table"/></StackPanel></TabItem.Header><DataGrid ItemsSource="{Binding Table}" AutoGenerateColumns="True" IsReadOnly="True"
+        CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" EnableRowVirtualization="True"/></TabItem>
+     <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="ДНФ и КНФ" VerticalAlignment="Center"/><help:HelpButton Topic="NormalForms"/></StackPanel></TabItem.Header><Grid Margin="8">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <StackPanel><DockPanel><Button Content="Скопировать ДНФ" Command="{Binding CopyDnfCommand}" DockPanel.Dock="Right"/>
+        <TextBlock Text="ДНФ — ИЛИ конъюнктов" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
+       <TextBlock Text="{Binding DnfCost}" Style="{StaticResource Hint}"/></StackPanel>
+      <TextBox Grid.Row="1" Text="{Binding Dnf, Mode=OneWay}" Style="{StaticResource Output}"/>
+      <StackPanel Grid.Row="2" Margin="0,10,0,0"><DockPanel><Button Content="Скопировать КНФ" Command="{Binding CopyCnfCommand}" DockPanel.Dock="Right"/>
+        <TextBlock Text="КНФ — И дизъюнктов" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
+       <TextBlock Text="{Binding CnfCost}" Style="{StaticResource Hint}"/></StackPanel>
+      <TextBox Grid.Row="3" Text="{Binding Cnf, Mode=OneWay}" Style="{StaticResource Output}"/>
+     </Grid></TabItem>
+     <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="Разбор и базис" VerticalAlignment="Center"/><help:HelpButton Topic="Basis"/></StackPanel></TabItem.Header><TextBox Text="{Binding Derivation, Mode=OneWay}" Style="{StaticResource Output}"/></TabItem>
+    </TabControl>
+   </Grid>
+  </Grid>
+  <Border Grid.Row="2" Background="#EFF6FF" Padding="8" Margin="0,8,0,0"><TextBlock Text="{Binding Status}" TextWrapping="Wrap"/></Border>
+ </Grid>
+</UserControl>

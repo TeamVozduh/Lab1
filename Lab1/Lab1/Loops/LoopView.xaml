@@ -1,6 +1,7 @@
 <UserControl x:Class="Lab1.Loops.LoopView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:help="clr-namespace:Lab1.Help"
              MinWidth="900">
     <UserControl.Resources>
         <!-- Серый цвет означает, что проверка ещё не выполнялась; цвет дополнен подписями. -->
@@ -91,9 +92,9 @@
                     </StackPanel>
                 </GroupBox>
                 <TabControl Grid.Row="1">
-                    <TabItem Header="Сохранение wp"><TextBox Text="{Binding WpText, Mode=OneWay}" Style="{StaticResource Formula}"/></TabItem>
-                    <TabItem Header="Четыре условия"><TextBox Text="{Binding ProofText, Mode=OneWay}" Style="{StaticResource Formula}"/></TabItem>
-                    <TabItem Header="Журнал шагов"><TextBox Text="{Binding Trace, Mode=OneWay}" Style="{StaticResource Formula}"/></TabItem>
+                    <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="Сохранение wp" VerticalAlignment="Center"/><help:HelpButton Topic="Preservation"/></StackPanel></TabItem.Header><TextBox Text="{Binding WpText, Mode=OneWay}" Style="{StaticResource Formula}"/></TabItem>
+                    <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="Четыре условия" VerticalAlignment="Center"/><help:HelpButton Topic="Obligations"/></StackPanel></TabItem.Header><TextBox Text="{Binding ProofText, Mode=OneWay}" Style="{StaticResource Formula}"/></TabItem>
+                    <TabItem><TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="Журнал шагов" VerticalAlignment="Center"/><help:HelpButton Topic="Trace"/></StackPanel></TabItem.Header><TextBox Text="{Binding Trace, Mode=OneWay}" Style="{StaticResource Formula}"/></TabItem>
                 </TabControl>
             </Grid>
         </Grid>
