@@ -3,6 +3,7 @@ using System.Data;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using ClassLibrary.BooleanFunctions;
 
 namespace Lab1.BooleanFunctions;
 
@@ -79,20 +80,68 @@ public sealed class BooleanViewModel : INotifyPropertyChanged
         CopyDnfCommand = new(() => Copy(Dnf), () => Dnf.Length > 0);
         CopyCnfCommand = new(() => Copy(Cnf), () => Cnf.Length > 0);
     }
-    // На первом этапе создан интерфейс; исполнитель подключается в версии 02_backend.
-    public void AnalyzeNumber() => Preview();
-    public void AnalyzeFormula() => Preview();
-    public void Compare() => Preview();
-    private void Preview()
+    public void AnalyzeNumber()
     {
-        status = "Макет ЛР4: поля и команды готовы. Вычислитель подключён в версии 02_backend.";
-        Refresh();
+        var function = TruthFunction.FromNumber(ReadN(NumberN), Number);
+        Display(function);
+        derivation = "Бит t номера задаёт f(t); строки идут от 0 до 2ⁿ−1.\n" +
+            "Первая переменная — старший бит набора.\n" +
+            "Двоичный номер (старший бит слева): " + string.Concat(function.Values.Reverse().Select(x => x ? '1' : '0'));
+        Finish();
+    }
+    public void AnalyzeFormula()
+    {
+        var parsed = LogicParser.Parse(Formula);
+        Display(TruthFunction.FromParsed(parsed));
+        derivation = "Лексемы: " + string.Join(" ", parsed.Tokens.Select(t => t.Text)) +
+            "\n\nОбратная польская запись: " + parsed.RpnText +
+            "\n\nРазвёртка в базис {¬, ∧, ∨}:\n" + parsed.BasisFormula +
+            "\n\nA → B ≡ ¬A ∨ B\nA ⊕ B ≡ (A ∧ ¬B) ∨ (¬A ∧ B)\nA = B ≡ (A ∧ B) ∨ (¬A ∧ ¬B)";
+        Finish();
+    }
+    public void Compare()
+    {
+        var result = TruthFunction.Compare(new(LeftNumber, Left), new(RightNumber, Right),
+            LeftNumber || RightNumber ? ReadN(CompareN) : 3);
+        Display(result.Left, result.Right);
+        comparison = result.Equivalent ? "Функции эквивалентны. Контр-слова нет: значения совпали на всех наборах." :
+            $"Функции неэквивалентны. Первое контр-слово: {result.CounterWord}, t = {result.CounterIndex}; слева {(result.LeftValue == true ? 1 : 0)}, справа {(result.RightValue == true ? 1 : 0)}.";
+        derivation = "Общий порядок переменных: " + string.Join(", ", result.Left.Variables) +
+            "\nСравниваются все строки одной общей таблицы.\nНомер левой функции: " + result.Left.Number +
+            "\nНомер правой функции: " + result.Right.Number;
+        Finish();
+    }
+    private void Display(TruthFunction function, TruthFunction? other = null)
+    {
+        var data = new DataTable();
+        // Служебные заголовки не совпадают с допустимыми именами переменных t и f.
+        data.Columns.Add("№ строки", typeof(int));
+        foreach (var name in function.Variables) data.Columns.Add(name, typeof(int));
+        data.Columns.Add(other is null ? "f (значение)" : "f₁", typeof(int));
+        if (other is not null) data.Columns.Add("f₂", typeof(int));
+        for (int t = 0; t < function.RowCount; t++)
+        {
+            var cells = new List<object> { t };
+            for (int i = 0; i < function.Variables.Count; i++) cells.Add((t >> (function.Variables.Count - i - 1)) & 1);
+            cells.Add(function.Values[t] ? 1 : 0);
+            if (other is not null) cells.Add(other.Values[t] ? 1 : 0);
+            data.Rows.Add(cells.ToArray());
+        }
+        table = data.DefaultView;
+        var d = function.BuildNormalForm(true); var c = function.BuildNormalForm(false);
+        dnf = d.Formula; cnf = c.Formula;
+        dnfCost = $"Литералов: {d.Literals}; {d.TermName}: {d.Terms}.";
+        cnfCost = $"Литералов: {c.Literals}; {c.TermName}: {c.Terms}.";
+        summary = $"Переменные: {(function.Variables.Count == 0 ? "нет (константа)" : string.Join(", ", function.Variables))}; строк: {function.RowCount}; номер: {function.Number}.";
+        if (other is not null) summary += " Формы ниже построены для левой функции.";
+        comparison = "";
     }
     private void LoadComparison(string a, string b)
     {
         InputTab = 2; LeftNumber = RightNumber = false; Left = a; Right = b; CompareN = "3";
         CompareCommand.Execute(null);
     }
+    private static int ReadN(string text) => int.TryParse(text, out int n) ? n : throw new LogicException("Число переменных должно быть целым.");
     private void Finish() { status = "Вычисление завершено. Формы построены по таблице истинности."; Refresh(); }
     private void Safely(Action action)
     {
