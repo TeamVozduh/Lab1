@@ -19,8 +19,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="../../src/Lab1/Lab1.csproj" />
-		<ProjectReference Include="../../src/ClassLibrary/ClassLibrary.csproj" />
+		<ProjectReference Include="../../Lab1/Lab1/Lab1.csproj" />
+		<ProjectReference Include="../../Lab1/ClassLibrary/ClassLibrary.csproj" />
 	</ItemGroup>
 
 </Project>
